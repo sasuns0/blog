@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Post.Title}}</title>
+  <link rel="stylesheet" href="{{.Base}}/static/style.css">
+</head>
+<body>
+  <header><a href="{{.Base}}/">Blog</a></header>
+  <main>
+    <article>
+      <time datetime="{{.Post.Date.Format "2006-01-02"}}">{{.Post.Date.Format "Jan 2, 2006"}}</time>
+      <h1>{{.Post.Title}}</h1>
+      {{.Post.Body}}
+    </article>
+  </main>
+</body>
+</html>

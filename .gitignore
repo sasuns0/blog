@@ -4,6 +4,9 @@
 *.test
 *.out
 
+# Generated site (built by `go run . build`, deployed by CI)
+/public/
+
 # Env / editor
 .env
 .DS_Store
