@@ -18,7 +18,6 @@ const (
 	templatesDir = "templates"
 	staticDir    = "static"
 	outDir       = "public"
-	homeLimit    = 5 // entries per section on the home page
 )
 
 // section is a folder of Markdown entries. Dir is both the source folder
@@ -45,14 +44,6 @@ type Entry struct {
 	Body    template.HTML
 }
 
-// list is one section's entries as shown on a page. More is set when the
-// list was cut short (on the home page) so the template can link to the rest.
-type list struct {
-	Section section
-	Entries []Entry
-	More    bool
-}
-
 // page is what every template receives. Base is the URL prefix the site is
 // served under ("" locally, "/blog" on GitHub Pages); templates must put it
 // in front of every link.
@@ -60,13 +51,14 @@ type page struct {
 	Base     string
 	Title    string    // <title> of the page
 	Sections []section // for the nav
-	Lists    []list    // home and section pages
+	Section  section   // section index pages; also the redirect target
+	Entries  []Entry   // section index pages
 	Entry    Entry     // entry pages
 }
 
-// build regenerates the whole site into out: the home page, an index page
-// per section, one <section>/<slug>/index.html per entry, and a copy of
-// static/.
+// build regenerates the whole site into out: an index page per section, one
+// <section>/<slug>/index.html per entry, a redirect from / to the first
+// section, and a copy of static/.
 func build(out, base string) error {
 	tmpl, err := template.ParseGlob(filepath.Join(templatesDir, "*.html"))
 	if err != nil {
@@ -86,13 +78,12 @@ func build(out, base string) error {
 		return err
 	}
 
-	var home []list
 	for i, s := range sections {
 		all := loaded[i]
 		dir := filepath.Join(out, s.Dir)
 
-		idx := page{Base: base, Title: s.Title, Sections: sections, Lists: []list{{Section: s, Entries: all}}}
-		if err := writePage(tmpl, "index.html", filepath.Join(dir, "index.html"), idx); err != nil {
+		idx := page{Base: base, Title: s.Title, Sections: sections, Section: s, Entries: all}
+		if err := writePage(tmpl, "list.html", filepath.Join(dir, "index.html"), idx); err != nil {
 			return err
 		}
 		for _, e := range all {
@@ -101,12 +92,10 @@ func build(out, base string) error {
 				return err
 			}
 		}
-
-		n := min(len(all), homeLimit)
-		home = append(home, list{Section: s, Entries: all[:n], More: len(all) > n})
 	}
-	return writePage(tmpl, "index.html", filepath.Join(out, "index.html"),
-		page{Base: base, Title: "Blog", Sections: sections, Lists: home})
+	// "/" has no page of its own; send visitors to the first section.
+	return writePage(tmpl, "redirect.html", filepath.Join(out, "index.html"),
+		page{Base: base, Section: sections[0]})
 }
 
 func writePage(tmpl *template.Template, name, path string, data page) error {

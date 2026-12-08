@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="{{.Base}}/static/style.css">
+</head>
+<body>
+  <header>
+    <nav>{{range .Sections}}<a href="{{$.Base}}/{{.Dir}}/">{{.Title}}</a>{{end}}</nav>
+  </header>
+  <main>
+    {{range .Entries}}
+    <article class="summary">
+      <time datetime="{{.Date.Format "2006-01-02"}}">{{.Date.Format "Jan 2, 2006"}}</time>
+      <h2><a href="{{$.Base}}/{{.Section.Dir}}/{{.Slug}}/">{{.Title}}</a></h2>
+      {{if or .Author .Rating}}
+      <p class="meta">{{with .Author}}by {{.}}{{end}} {{if .Rating}}<span class="stars" title="{{.Rating}} out of 5">{{.Stars}}</span>{{end}}</p>
+      {{end}}
+    </article>
+    {{else}}
+    <p>Nothing here yet. Add a Markdown file to <code>{{.Section.Dir}}/</code>.</p>
+    {{end}}
+  </main>
+</body>
+</html>
