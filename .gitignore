@@ -1,0 +1,11 @@
+# Binaries
+/blog
+*.exe
+*.test
+*.out
+
+# Env / editor
+.env
+.DS_Store
+.idea/
+.vscode/
